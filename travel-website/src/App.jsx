@@ -14,6 +14,20 @@ import Register from "./pages/Register";
 import Login from "./pages/Login";
 import Profile from "./pages/Profile"; // ✅ NEW
 
+// ✅ NEW: category name ↔ place category match (Beaches = Beach, Hills = Hill Station ...)
+const ALIASES = {
+  beaches: ["beach", "beaches"],
+  hills: ["hill station", "hills", "hill"],
+  mountain: ["adventure", "mountain", "mountains"],
+  waterfalls: ["waterfall", "waterfalls"],
+};
+
+const sameCategory = (placeCat, catName) => {
+  const a = (placeCat || "").toLowerCase().trim();
+  const b = (catName || "").toLowerCase().trim();
+  return a === b || (ALIASES[b] || []).includes(a);
+};
+
 const slides = [
   { text: "Life is either a great adventure or nothing", img: U("photo-1530866495561-507c9faab2ed", 1600), icon: "🏄" },
   { text: "This is campfire that mocks the sun shine", img: U("photo-1475483768296-6163e08872a1", 1600), icon: "GO 🔥" },
@@ -204,7 +218,7 @@ export default function App() {
 
         <div className="cat-grid">
           {categories.map((c) => {
-            const count = dbPlaces.filter((p) => p.category === c.name).length;
+            const count = dbPlaces.filter((p) => sameCategory(p.category, c.name)).length; // ✅ CHANGED
             return (
               <Link
                 className="cat-card"
