@@ -1,11 +1,45 @@
 const router = require("express").Router();
 const TouristPlace = require("../models/TouristPlace");
 
-// List all
+// URL name -> DB category value
+const CATEGORY_MAP = {
+  beaches: "Beach",
+  hills: "Hill Station",
+  mountain: "Adventure",
+  waterfalls: "Waterfall",
+};
+
+// List all (optional ?category=Beaches)
 router.get("/", async (req, res) => {
   try {
-    const places = await TouristPlace.find().sort({ createdAt: -1 });
+    const { category } = req.query;
+    const filter = {};
+
+    if (category) {
+      const value = CATEGORY_MAP[category.toLowerCase()] || category;
+      filter.category = new RegExp(`^${value}$`, "i");
+    }
+
+    const places = await TouristPlace.find(filter).sort({ createdAt: -1 });
     res.json(places);
+  } catch (e) {
+    res.status(500).json({ message: e.message });
+  }
+});
+
+// Category counts for the Categories page
+// Returns: { beaches: 1, hills: 1, mountain: 1, waterfalls: 0 }
+// NOTE: this must stay ABOVE "/:id"
+router.get("/counts", async (req, res) => {
+  try {
+    const places = await TouristPlace.find({ isActive: true }, "category");
+    const counts = {};
+    for (const [slug, value] of Object.entries(CATEGORY_MAP)) {
+      counts[slug] = places.filter(
+        (p) => p.category?.toLowerCase().trim() === value.toLowerCase()
+      ).length;
+    }
+    res.json(counts);
   } catch (e) {
     res.status(500).json({ message: e.message });
   }
