@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"; // ✅ useEffect
 import { useAuth } from "../AuthContext"; // ✅
 
-const API = "http://localhost:5000/api";
+const API = "https://main-project-5z5w.onrender.com/api";
 
 const tripTypes = ["One Way", "Round Trip", "Airport Transfer", "Local Rental"];
 const vehicles = [
