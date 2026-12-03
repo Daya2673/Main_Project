@@ -1,93 +1,45 @@
-const router = require("express").Router();
-const TouristPlace = require("../models/TouristPlace");
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { API } from "../utils";
+import Title from "../components/Title";
 
-// URL name -> DB category value
-const CATEGORY_MAP = {
-  beaches: "Beach",
-  hills: "Hill Station",
-  mountain: "Adventure",
-  waterfalls: "Waterfall",
-};
+// Ningalude original file-ile image paths ivide itt kodukkuka
+const CATEGORIES = [
+  { name: "Beaches", slug: "beaches", img: "/images/beaches.jpg" },
+  { name: "Hills", slug: "hills", img: "/images/hills.jpg" },
+  { name: "Mountain", slug: "mountain", img: "/images/mountain.jpg" },
+  { name: "Waterfalls", slug: "waterfalls", img: "/images/waterfalls.jpg" },
+];
 
-// List all (optional ?category=Beaches)
-router.get("/", async (req, res) => {
-  try {
-    const { category } = req.query;
-    const filter = {};
+export default function Categories() {
+  const [counts, setCounts] = useState({});
 
-    if (category) {
-      const value = CATEGORY_MAP[category.toLowerCase()] || category;
-      filter.category = new RegExp(`^${value}$`, "i");
-    }
+  useEffect(() => {
+    fetch(`${API}/tourist-places/counts`)
+      .then((r) => r.json())
+      .then(setCounts)
+      .catch(console.error);
+  }, []);
 
-    const places = await TouristPlace.find(filter).sort({ createdAt: -1 });
-    res.json(places);
-  } catch (e) {
-    res.status(500).json({ message: e.message });
-  }
-});
+  return (
+    <section className="categories" id="categories">
+      <div className="wrap">
+        <Title>Explore Our Categories</Title>
 
-// Category counts for the Categories page
-// Returns: { beaches: 1, hills: 1, mountain: 1, waterfalls: 0 }
-// NOTE: this must stay ABOVE "/:id"
-router.get("/counts", async (req, res) => {
-  try {
-    const places = await TouristPlace.find({ isActive: true }, "category");
-    const counts = {};
-    for (const [slug, value] of Object.entries(CATEGORY_MAP)) {
-      counts[slug] = places.filter(
-        (p) => p.category?.toLowerCase().trim() === value.toLowerCase()
-      ).length;
-    }
-    res.json(counts);
-  } catch (e) {
-    res.status(500).json({ message: e.message });
-  }
-});
-
-// Get one
-router.get("/:id", async (req, res) => {
-  try {
-    const place = await TouristPlace.findById(req.params.id);
-    if (!place) return res.status(404).json({ message: "Not found" });
-    res.json(place);
-  } catch (e) {
-    res.status(500).json({ message: e.message });
-  }
-});
-
-// Create
-router.post("/", async (req, res) => {
-  try {
-    const place = await TouristPlace.create(req.body);
-    res.status(201).json(place);
-  } catch (e) {
-    res.status(400).json({ message: e.message });
-  }
-});
-
-// Update
-router.put("/:id", async (req, res) => {
-  try {
-    const place = await TouristPlace.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
-    if (!place) return res.status(404).json({ message: "Not found" });
-    res.json(place);
-  } catch (e) {
-    res.status(400).json({ message: e.message });
-  }
-});
-
-// Delete
-router.delete("/:id", async (req, res) => {
-  try {
-    await TouristPlace.findByIdAndDelete(req.params.id);
-    res.json({ message: "Deleted" });
-  } catch (e) {
-    res.status(500).json({ message: e.message });
-  }
-});
-
-module.exports = router;
+        <div className="category-grid">
+          {CATEGORIES.map((c) => (
+            <Link
+              key={c.slug}
+              to={`/category/${c.name}`}
+              className="category-card"
+              style={{ backgroundImage: `url(${c.img})` }}
+            >
+              <h3>{c.name}</h3>
+              <span>{counts[c.slug] ?? 0} places →</span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
