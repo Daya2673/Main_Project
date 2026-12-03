@@ -1,0 +1,13 @@
+body { background: #f4f6f9; }
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 250px; background: #1f2937; color: #fff; flex-shrink: 0; position: sticky; top: 0; height: 100vh; }
+.brand { font-size: 20px; font-weight: 700; padding: 22px 20px; border-bottom: 1px solid #374151; }
+.side-link { display: block; padding: 14px 20px; color: #cbd5e1; text-decoration: none; }
+.side-link:hover { background: #374151; color: #fff; }
+.side-link.active { background: #f2a516; color: #fff; }
+.content { flex: 1; padding: 30px; min-width: 0; }
+.thumb { width: 60px; height: 45px; object-fit: cover; border-radius: 4px; background: #e5e7eb; }
+@media (max-width: 768px) {
+  .layout { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; }
+}
